@@ -54,7 +54,7 @@ https://app.prolific.com/submissions/complete?cc=CMSY2XX1
 ## Saved filename format
 
 ```
-{PROLIFIC_PID}_face trait task_{date}.csv
+{PROLIFIC_PID}_face_trait_task_{date}.csv
 ```
 
 `ResponseID` is stored in the `ResponseID` column and `expInfo` fields inside the CSV.

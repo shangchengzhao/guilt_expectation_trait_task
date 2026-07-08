@@ -57,7 +57,7 @@ function buildExperimentCsv(experiment) {
 function buildResultsFilename() {
   const participant = expInfo['PROLIFIC_PID'] || expInfo['participant'] || 'PARTICIPANT';
   const date = expInfo['date'] || util.MonotonicClock.getDateStr();
-  return participant + '_' + expName + '_' + date + '.csv';
+  return participant + '_face_trait_task_' + date + '.csv';
 }
 
 function getNextTaskUrl() {
