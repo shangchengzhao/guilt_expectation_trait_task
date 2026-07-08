@@ -138,10 +138,97 @@ psychoJS.openWindow({
 });
 util.addInfoFromUrl(expInfo);
 
+const experimentResources = [
+  {'name': 'face_condition_test.xlsx', 'path': 'face_condition_test.xlsx'},
+  {'name': 'image/20.jpg', 'path': 'image/20.jpg'},
+  {'name': 'image/24.jpg', 'path': 'image/24.jpg'},
+  {'name': 'image/6.jpg', 'path': 'image/6.jpg'},
+  {'name': 'face_condition.xlsx', 'path': 'face_condition.xlsx'},
+  {'name': 'image/18.jpg', 'path': 'image/18.jpg'},
+  {'name': 'image/25.jpg', 'path': 'image/25.jpg'},
+  {'name': 'image/31.jpg', 'path': 'image/31.jpg'},
+  {'name': 'image/8.jpg', 'path': 'image/8.jpg'},
+  {'name': 'image/32.jpg', 'path': 'image/32.jpg'},
+  {'name': 'image/50.jpg', 'path': 'image/50.jpg'},
+  {'name': 'image/61.jpg', 'path': 'image/61.jpg'},
+  {'name': 'image/54.jpg', 'path': 'image/54.jpg'},
+  {'name': 'image/fill_img.png', 'path': 'image/fill_img.png'},
+  {'name': 'image/28.jpg', 'path': 'image/28.jpg'},
+  {'name': 'image/35.jpg', 'path': 'image/35.jpg'},
+  {'name': 'image/43.jpg', 'path': 'image/43.jpg'},
+  {'name': 'image/47.jpg', 'path': 'image/47.jpg'},
+  {'name': 'image/40.jpg', 'path': 'image/40.jpg'},
+  {'name': 'image/36.jpg', 'path': 'image/36.jpg'},
+  {'name': 'image/34.jpg', 'path': 'image/34.jpg'},
+  {'name': 'instruction2.png', 'path': 'instruction2.png'},
+  {'name': 'image/26.jpg', 'path': 'image/26.jpg'},
+  {'name': 'image/58.jpg', 'path': 'image/58.jpg'},
+  {'name': 'image/14.jpg', 'path': 'image/14.jpg'},
+  {'name': 'trustworthy.png', 'path': 'trustworthy.png'},
+  {'name': 'critical.png', 'path': 'critical.png'},
+  {'name': 'image/42.jpg', 'path': 'image/42.jpg'},
+  {'name': 'competent.png', 'path': 'competent.png'},
+  {'name': 'image/55.jpg', 'path': 'image/55.jpg'},
+  {'name': 'image/39.jpg', 'path': 'image/39.jpg'},
+  {'name': 'image/53.jpg', 'path': 'image/53.jpg'},
+  {'name': 'image/45.jpg', 'path': 'image/45.jpg'},
+  {'name': 'image/5.jpg', 'path': 'image/5.jpg'},
+  {'name': 'condition.xlsx', 'path': 'condition.xlsx'},
+  {'name': 'image/17.jpg', 'path': 'image/17.jpg'},
+  {'name': 'image/4.jpg', 'path': 'image/4.jpg'},
+  {'name': 'image/22.jpg', 'path': 'image/22.jpg'},
+  {'name': 'image/51.jpg', 'path': 'image/51.jpg'},
+  {'name': 'image/33.jpg', 'path': 'image/33.jpg'},
+  {'name': 'image/48.jpg', 'path': 'image/48.jpg'},
+  {'name': 'image/29.jpg', 'path': 'image/29.jpg'},
+  {'name': 'image/21.jpg', 'path': 'image/21.jpg'},
+  {'name': 'image/46.jpg', 'path': 'image/46.jpg'},
+  {'name': 'image/2.jpg', 'path': 'image/2.jpg'},
+  {'name': 'image/12.jpg', 'path': 'image/12.jpg'},
+  {'name': 'image/15.jpg', 'path': 'image/15.jpg'},
+  {'name': 'image/60.jpg', 'path': 'image/60.jpg'},
+  {'name': 'image/30.jpg', 'path': 'image/30.jpg'},
+  {'name': 'friendly.png', 'path': 'friendly.png'},
+  {'name': 'image/59.jpg', 'path': 'image/59.jpg'},
+  {'name': 'image/56.jpg', 'path': 'image/56.jpg'},
+  {'name': 'image/11.jpg', 'path': 'image/11.jpg'},
+  {'name': 'image/19.jpg', 'path': 'image/19.jpg'},
+  {'name': 'image/16.jpg', 'path': 'image/16.jpg'},
+  {'name': 'image/49.jpg', 'path': 'image/49.jpg'},
+  {'name': 'image/9.jpg', 'path': 'image/9.jpg'},
+  {'name': 'image/13.jpg', 'path': 'image/13.jpg'},
+  {'name': 'image/7.jpg', 'path': 'image/7.jpg'},
+  {'name': 'image/38.jpg', 'path': 'image/38.jpg'},
+  {'name': 'image/44.jpg', 'path': 'image/44.jpg'},
+  {'name': 'image/57.jpg', 'path': 'image/57.jpg'},
+  {'name': 'image/52.jpg', 'path': 'image/52.jpg'},
+  {'name': 'image/3.jpg', 'path': 'image/3.jpg'},
+  {'name': 'image/27.jpg', 'path': 'image/27.jpg'},
+  {'name': 'image/1.jpg', 'path': 'image/1.jpg'},
+  {'name': 'image/41.jpg', 'path': 'image/41.jpg'},
+  {'name': 'image/10.jpg', 'path': 'image/10.jpg'},
+  {'name': 'image/37.jpg', 'path': 'image/37.jpg'},
+  {'name': 'image/23.jpg', 'path': 'image/23.jpg'}
+];
+
+function waitUntilResourcesReady() {
+  return function waitUntilResourcesReadyEachFrame() {
+    for (const {name} of experimentResources) {
+      try {
+        psychoJS.serverManager.getResource(name, true);
+      } catch (e) {
+        return Scheduler.Event.FLIP_REPEAT;
+      }
+    }
+    return Scheduler.Event.NEXT;
+  };
+}
+
 const flowScheduler = new Scheduler(psychoJS);
 const dialogCancelScheduler = new Scheduler(psychoJS);
 
 // flowScheduler gets run if the participants presses OK
+flowScheduler.add(waitUntilResourcesReady());
 flowScheduler.add(updateInfo); // add timeStamp
 flowScheduler.add(experimentInit);
 flowScheduler.add(setupRoutineBegin());
@@ -182,78 +269,7 @@ if (expInfo['PROLIFIC_PID'] && expInfo['ResponseID']) {
 psychoJS.start({
   expName: expName,
   expInfo: expInfo,
-  resources: [
-    {'name': 'face_condition_test.xlsx', 'path': 'face_condition_test.xlsx'},
-    {'name': 'image/20.jpg', 'path': 'image/20.jpg'},
-    {'name': 'image/24.jpg', 'path': 'image/24.jpg'},
-    {'name': 'image/6.jpg', 'path': 'image/6.jpg'},
-    {'name': 'face_condition.xlsx', 'path': 'face_condition.xlsx'},
-    {'name': 'image/18.jpg', 'path': 'image/18.jpg'},
-    {'name': 'image/25.jpg', 'path': 'image/25.jpg'},
-    {'name': 'image/31.jpg', 'path': 'image/31.jpg'},
-    {'name': 'image/8.jpg', 'path': 'image/8.jpg'},
-    {'name': 'image/32.jpg', 'path': 'image/32.jpg'},
-    {'name': 'image/50.jpg', 'path': 'image/50.jpg'},
-    {'name': 'image/61.jpg', 'path': 'image/61.jpg'},
-    {'name': 'image/54.jpg', 'path': 'image/54.jpg'},
-    {'name': 'image/fill_img.png', 'path': 'image/fill_img.png'},
-    {'name': 'image/28.jpg', 'path': 'image/28.jpg'},
-    {'name': 'image/35.jpg', 'path': 'image/35.jpg'},
-    {'name': 'image/43.jpg', 'path': 'image/43.jpg'},
-    {'name': 'image/47.jpg', 'path': 'image/47.jpg'},
-    {'name': 'image/40.jpg', 'path': 'image/40.jpg'},
-    {'name': 'image/36.jpg', 'path': 'image/36.jpg'},
-    {'name': 'image/34.jpg', 'path': 'image/34.jpg'},
-    {'name': 'instruction2.png', 'path': 'instruction2.png'},
-    {'name': 'image/26.jpg', 'path': 'image/26.jpg'},
-    {'name': 'image/58.jpg', 'path': 'image/58.jpg'},
-    {'name': 'image/14.jpg', 'path': 'image/14.jpg'},
-    {'name': 'trustworthy.png', 'path': 'trustworthy.png'},
-    {'name': 'critical.png', 'path': 'critical.png'},
-    {'name': 'image/42.jpg', 'path': 'image/42.jpg'},
-    {'name': 'competent.png', 'path': 'competent.png'},
-    {'name': 'image/55.jpg', 'path': 'image/55.jpg'},
-    {'name': 'image/39.jpg', 'path': 'image/39.jpg'},
-    {'name': 'image/53.jpg', 'path': 'image/53.jpg'},
-    {'name': 'image/45.jpg', 'path': 'image/45.jpg'},
-    {'name': 'image/5.jpg', 'path': 'image/5.jpg'},
-    {'name': 'condition.xlsx', 'path': 'condition.xlsx'},
-    {'name': 'image/17.jpg', 'path': 'image/17.jpg'},
-    {'name': 'image/4.jpg', 'path': 'image/4.jpg'},
-    {'name': 'image/22.jpg', 'path': 'image/22.jpg'},
-    {'name': 'image/51.jpg', 'path': 'image/51.jpg'},
-    {'name': 'image/33.jpg', 'path': 'image/33.jpg'},
-    {'name': 'image/48.jpg', 'path': 'image/48.jpg'},
-    {'name': 'image/29.jpg', 'path': 'image/29.jpg'},
-    {'name': 'image/21.jpg', 'path': 'image/21.jpg'},
-    {'name': 'image/46.jpg', 'path': 'image/46.jpg'},
-    {'name': 'image/2.jpg', 'path': 'image/2.jpg'},
-    {'name': 'image/12.jpg', 'path': 'image/12.jpg'},
-    {'name': 'image/15.jpg', 'path': 'image/15.jpg'},
-    {'name': 'image/60.jpg', 'path': 'image/60.jpg'},
-    {'name': 'image/30.jpg', 'path': 'image/30.jpg'},
-    {'name': 'friendly.png', 'path': 'friendly.png'},
-    {'name': 'image/59.jpg', 'path': 'image/59.jpg'},
-    {'name': 'image/56.jpg', 'path': 'image/56.jpg'},
-    {'name': 'image/11.jpg', 'path': 'image/11.jpg'},
-    {'name': 'image/19.jpg', 'path': 'image/19.jpg'},
-    {'name': 'image/16.jpg', 'path': 'image/16.jpg'},
-    {'name': 'image/49.jpg', 'path': 'image/49.jpg'},
-    {'name': 'image/9.jpg', 'path': 'image/9.jpg'},
-    {'name': 'image/13.jpg', 'path': 'image/13.jpg'},
-    {'name': 'image/7.jpg', 'path': 'image/7.jpg'},
-    {'name': 'image/38.jpg', 'path': 'image/38.jpg'},
-    {'name': 'image/44.jpg', 'path': 'image/44.jpg'},
-    {'name': 'image/57.jpg', 'path': 'image/57.jpg'},
-    {'name': 'image/52.jpg', 'path': 'image/52.jpg'},
-    {'name': 'image/3.jpg', 'path': 'image/3.jpg'},
-    {'name': 'image/27.jpg', 'path': 'image/27.jpg'},
-    {'name': 'image/1.jpg', 'path': 'image/1.jpg'},
-    {'name': 'image/41.jpg', 'path': 'image/41.jpg'},
-    {'name': 'image/10.jpg', 'path': 'image/10.jpg'},
-    {'name': 'image/37.jpg', 'path': 'image/37.jpg'},
-    {'name': 'image/23.jpg', 'path': 'image/23.jpg'}
-  ]
+  resources: experimentResources
 });
 
 psychoJS.experimentLogger.setLevel(core.Logger.ServerLevel.EXP);
