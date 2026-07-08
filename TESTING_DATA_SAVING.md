@@ -33,7 +33,7 @@ Upload:
 - `data/.htaccess`, `test_server_config.php`, `test_save_data.html`
 
 ```bash
-chmod 755 data/
+chmod 777 data/
 chmod 644 *.html *.php *.js
 ```
 
@@ -62,7 +62,7 @@ https://app.prolific.com/submissions/complete?cc=CMSY2XX1
 ## Troubleshooting
 
 - **404 on save_data.php**: upload PHP files to the same directory as `index.html`
-- **Data directory not writable**: `chmod 755 data/` or `chmod 777 data/`
+- **Data directory not writable**: `chmod 777 data/` (chmod 755 doesn't work!)
 - **Experiment won't load**: confirm `lib/` exists and `index.html` points to `face_trait_task.js`
 - **Must use HTTP**: do not open via `file://`
 

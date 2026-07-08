@@ -123,6 +123,14 @@ function hideFeedbackTextarea(textarea) {
   textarea.style.display = 'none';
 }
 
+var acceptContinueClick = false;
+
+function prepareContinueButton(button) {
+  button.wasClicked = false;
+  button.status = PsychoJS.Status.NOT_STARTED;
+  acceptContinueClick = false;
+}
+
 
 // init psychoJS:
 const psychoJS = new PsychoJS({
@@ -244,6 +252,9 @@ const sessionLoopScheduler = new Scheduler(psychoJS);
 flowScheduler.add(sessionLoopBegin(sessionLoopScheduler));
 flowScheduler.add(sessionLoopScheduler);
 flowScheduler.add(sessionLoopEnd);
+flowScheduler.add(survey_introRoutineBegin());
+flowScheduler.add(survey_introRoutineEachFrame());
+flowScheduler.add(survey_introRoutineEnd());
 flowScheduler.add(feedback_q1RoutineBegin());
 flowScheduler.add(feedback_q1RoutineEachFrame());
 flowScheduler.add(feedback_q1RoutineEnd());
@@ -348,6 +359,8 @@ var text_4;
 var session_breakClock;
 var button_2;
 var interval_text;
+var survey_introClock;
+var survey_intro_text;
 var feedback_q1Clock;
 var feedback_q1_text;
 var feedback_q1_textarea;
@@ -577,6 +590,19 @@ async function experimentInit() {
     depth: -2.0 
   });
   
+  // Initialize components for Routine "survey_intro"
+  survey_introClock = new util.Clock();
+  survey_intro_text = new visual.TextStim({
+    win: psychoJS.window,
+    name: 'survey_intro_text',
+    text: 'Thank you for your participation in our previous tasks. We appreciate your time and contribution to our study. Next, we kindly ask you to complete the following short survey. Your responses are invaluable to our research. We will provide a debriefing of this study at the end.',
+    font: 'Open Sans',
+    units: undefined,
+    pos: [0, 0.05], height: 0.035,  wrapWidth: 0.9, ori: 0.0,
+    color: new util.Color('white'),  opacity: undefined,
+    depth: 0.0
+  });
+
   // Initialize components for Routine "feedback_q1"
   feedback_q1Clock = new util.Clock();
   feedback_q1_text = new visual.TextStim({
@@ -1804,6 +1830,108 @@ function session_breakRoutineEnd() {
 }
 
 
+var survey_introComponents;
+function survey_introRoutineBegin(snapshot) {
+  return async function () {
+    TrialHandler.fromSnapshot(snapshot);
+
+    //------Prepare to start Routine 'survey_intro'-------
+    t = 0;
+    survey_introClock.reset();
+    frameN = -1;
+    continueRoutine = true;
+    prepareContinueButton(button_3);
+
+    survey_introComponents = [];
+    survey_introComponents.push(survey_intro_text);
+    survey_introComponents.push(button_3);
+
+    for (const thisComponent of survey_introComponents)
+      if ('status' in thisComponent)
+        thisComponent.status = PsychoJS.Status.NOT_STARTED;
+    return Scheduler.Event.NEXT;
+  }
+}
+
+
+function survey_introRoutineEachFrame() {
+  return async function () {
+    t = survey_introClock.getTime();
+    frameN = frameN + 1;
+
+    if (t >= 0.0 && survey_intro_text.status === PsychoJS.Status.NOT_STARTED) {
+      survey_intro_text.tStart = t;
+      survey_intro_text.frameNStart = frameN;
+      survey_intro_text.setAutoDraw(true);
+    }
+
+    if (t >= 0 && button_3.status === PsychoJS.Status.NOT_STARTED) {
+      button_3.tStart = t;
+      button_3.frameNStart = frameN;
+      button_3.setAutoDraw(true);
+    }
+
+    if (button_3.status === PsychoJS.Status.STARTED) {
+      if (!acceptContinueClick) {
+        if (!button_3.isClicked) {
+          acceptContinueClick = true;
+        }
+      } else if (button_3.isClicked) {
+        if (!button_3.wasClicked) {
+          button_3.timesOn.push(button_3.clock.getTime());
+          button_3.timesOff.push(button_3.clock.getTime());
+        } else {
+          button_3.timesOff[button_3.timesOff.length - 1] = button_3.clock.getTime();
+        }
+        if (!button_3.wasClicked) {
+          continueRoutine = false;
+        }
+        button_3.wasClicked = true;
+      } else {
+        button_3.wasClicked = false;
+      }
+    } else {
+      button_3.clock.reset();
+      button_3.wasClicked = false;
+    }
+
+    if (psychoJS.experiment.experimentEnded || psychoJS.eventManager.getKeys({keyList:['escape']}).length > 0) {
+      return quitPsychoJS('The [Escape] key was pressed. Goodbye!', false);
+    }
+
+    if (!continueRoutine) {
+      return Scheduler.Event.NEXT;
+    }
+
+    continueRoutine = false;
+    for (const thisComponent of survey_introComponents)
+      if ('status' in thisComponent && thisComponent.status !== PsychoJS.Status.FINISHED) {
+        continueRoutine = true;
+        break;
+      }
+
+    if (continueRoutine) {
+      return Scheduler.Event.FLIP_REPEAT;
+    } else {
+      return Scheduler.Event.NEXT;
+    }
+  };
+}
+
+
+function survey_introRoutineEnd() {
+  return async function () {
+    for (const thisComponent of survey_introComponents) {
+      if (typeof thisComponent.setAutoDraw === 'function') {
+        thisComponent.setAutoDraw(false);
+      }
+    }
+    routineTimer.reset();
+    return Scheduler.Event.NEXT;
+  };
+}
+
+
 var feedback_q1Components;
 function feedback_q1RoutineBegin(snapshot) {
   return async function () {
@@ -1814,7 +1942,7 @@ function feedback_q1RoutineBegin(snapshot) {
     feedback_q1Clock.reset(); // clock
     frameN = -1;
     continueRoutine = true; // until we're told otherwise
-    button_3.wasClicked = false;
+    prepareContinueButton(button_3);
     showFeedbackTextarea(feedback_q1_textarea);
     // keep track of which components have finished
     feedback_q1Components = [];
@@ -1857,8 +1985,11 @@ function feedback_q1RoutineEachFrame() {
     }
 
     if (button_3.status === PsychoJS.Status.STARTED) {
-      // check whether button_3 has been pressed
-      if (button_3.isClicked) {
+      if (!acceptContinueClick) {
+        if (!button_3.isClicked) {
+          acceptContinueClick = true;
+        }
+      } else if (button_3.isClicked) {
         if (!button_3.wasClicked) {
           // store time of first click
           button_3.timesOn.push(button_3.clock.getTime());
@@ -1940,7 +2071,7 @@ function feedback_q2RoutineBegin(snapshot) {
     feedback_q2Clock.reset(); // clock
     frameN = -1;
     continueRoutine = true; // until we're told otherwise
-    button_3.wasClicked = false;
+    prepareContinueButton(button_3);
     showFeedbackTextarea(feedback_q2_textarea);
     // keep track of which components have finished
     feedback_q2Components = [];
@@ -1983,8 +2114,11 @@ function feedback_q2RoutineEachFrame() {
     }
 
     if (button_3.status === PsychoJS.Status.STARTED) {
-      // check whether button_3 has been pressed
-      if (button_3.isClicked) {
+      if (!acceptContinueClick) {
+        if (!button_3.isClicked) {
+          acceptContinueClick = true;
+        }
+      } else if (button_3.isClicked) {
         if (!button_3.wasClicked) {
           // store time of first click
           button_3.timesOn.push(button_3.clock.getTime());
@@ -2066,7 +2200,7 @@ function debriefRoutineBegin(snapshot) {
     debriefClock.reset(); // clock
     frameN = -1;
     continueRoutine = true; // until we're told otherwise
-    button_3.wasClicked = false;
+    prepareContinueButton(button_3);
     // keep track of which components have finished
     debriefComponents = [];
     debriefComponents.push(debrief_text);
@@ -2108,8 +2242,11 @@ function debriefRoutineEachFrame() {
     }
 
     if (button_3.status === PsychoJS.Status.STARTED) {
-      // check whether button_3 has been pressed
-      if (button_3.isClicked) {
+      if (!acceptContinueClick) {
+        if (!button_3.isClicked) {
+          acceptContinueClick = true;
+        }
+      } else if (button_3.isClicked) {
         if (!button_3.wasClicked) {
           // store time of first click
           button_3.timesOn.push(button_3.clock.getTime());
